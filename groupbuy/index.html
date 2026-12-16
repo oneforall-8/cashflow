@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blockbuy: group buying for new apartments</title>
+<meta name="claude:search" content="A clickable prototype of a group-buying platform for a newly opened apartment society. Residents join demand pools for appliances and services, watch bulk-price tiers unlock, and see what they pay and save. An operator view runs tenders, compares vendor bids and awards them, and an economics calculator models the 20%-of-savings fee. Similar to a co-op buying club or a society purchase board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1613);--ink:light-dark(#10201c,#e8f0ed);--muted:light-dark(#566863,#9db0aa);--line:light-dark(#dce5e1,#25352f);--card:light-dark(#fff,#12201c);--soft:light-dark(#f3f7f5,#172723);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--acc:light-dark(#00463c,#bfe89a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button.pri{background:var(--green);color:#fff;border-color:var(--green)}
+:root[data-theme=dark] button.pri{background:var(--lime);color:var(--green);border-color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:var(--lime);color:var(--green);border-color:var(--lime)}}
+button:disabled{opacity:.45;cursor:default}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink);width:100%}
+label{display:grid;gap:4px;font-size:14px;color:var(--muted);font-weight:500}
+
+header{background:var(--green);color:#fff;padding:22px 0 0}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-family:"Inter Tight";font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px}
+.logo svg{flex:none}
+.soc{font-size:14px;color:var(--lime)}
+header h1{font-size:clamp(30px,5vw,48px);margin:28px 0 8px;max-width:20ch}
+header p{margin:0;color:#cfe3dc;max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:1px;background:rgba(255,255,255,.18);margin:28px 0 0;border-top:1px solid rgba(255,255,255,.18)}
+.figs div{background:var(--green);padding:16px 16px 18px 0}
+.figs b{display:block;font:700 clamp(24px,3.2vw,34px)/1.1 "Inter Tight";color:var(--lime)}
+.figs span{font-size:14px;color:#cfe3dc}
+nav{display:flex;gap:4px;margin-top:22px;overflow-x:auto}
+nav a{color:#cfe3dc;text-decoration:none;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:600;white-space:nowrap}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+
+main{padding:28px 0 60px}
+section[hidden]{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:16px;padding:16px 20px;margin-bottom:24px}
+.bar .who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar select{width:auto}
+.bar .tot{display:flex;gap:28px;flex-wrap:wrap}
+.tot b{display:block;font:700 22px/1.1 "Inter Tight"}
+.tot span{font-size:14px;color:var(--muted)}
+.tot .save b{color:var(--acc)}
+h2{font-size:26px;margin:8px 0 6px}
+.sub{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.pool{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card);display:flex;flex-direction:column;gap:12px}
+.pool.in{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.pool .top{display:flex;justify-content:space-between;gap:8px 10px;align-items:start;flex-wrap:wrap}
+.pool h3{font-size:20px}
+.spec{margin:2px 0 0;color:var(--muted);font-size:14px}
+.tag{flex:none;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;background:var(--soft)}
+.tag.s1{background:#fff1c9;color:#5c4400}.tag.s2{background:var(--lime);color:var(--green)}.tag.s3{background:#dfe7ff;color:#1f3a8a}
+.meter{position:relative;height:10px;background:var(--soft);border-radius:99px;margin:6px 0 26px}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:99px}
+:root[data-theme=dark] .meter i{background:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .meter i{background:var(--lime)}}
+.meter em{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink);font-style:normal}
+.meter em span{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--muted);white-space:nowrap}
+.meter em.hit span{color:var(--acc);font-weight:600}
+.nudge{margin:0;font-size:14px}
+.nudge b{color:var(--coral)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.nums dt{font-size:13px;color:var(--muted)}
+.nums dd{margin:0;font:700 18px/1.2 "Inter Tight"}
+.nums .strike{text-decoration:line-through;color:var(--muted);font-weight:600}
+.act{display:flex;align-items:center;gap:8px;margin-top:auto;flex-wrap:wrap}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px}
+.step button{border:0;min-width:44px;padding:0;font-size:20px;background:none}
+.step output{min-width:30px;text-align:center;font-weight:700}
+.act small{font-size:14px;color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin:14px 0 0}
+.req{margin-top:36px;border-top:1px solid var(--line);padding-top:26px}
+.req form{display:grid;grid-template-columns:2fr 2fr 1.2fr .8fr auto;gap:12px;align-items:end}
+@media(max-width:820px){.req form{grid-template-columns:1fr 1fr}.req form button{grid-column:1/-1}}
+
+.rev{margin-top:6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:26px}
+.rev div{border-left:4px solid var(--line);padding:4px 0 4px 14px}
+.rev div.k{border-color:var(--coral)}
+.rev b{display:block;font:700 26px/1.15 "Inter Tight"}
+.rev span{font-size:14px;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.col{background:var(--soft);border-radius:14px;padding:12px;min-height:120px}
+.col h3{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between}
+.col h3 span{color:var(--muted);font-weight:600}
+.chip{display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;height:auto;font-weight:500}
+.chip b{display:block;font-weight:600}
+.chip small{color:var(--muted);font-size:13px}
+.chip[aria-pressed=true]{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral)}
+.detail{margin-top:22px;border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--card)}
+.detail .hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 18px}
+.facts div span{display:block;font-size:13px;color:var(--muted)}
+.facts div b{font:700 19px "Inter Tight"}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.best td{background:color-mix(in srgb,var(--lime) 35%,transparent)}
+.split{display:flex;height:40px;border-radius:10px;overflow:hidden;margin:10px 0 8px;font-size:13px;font-weight:600}
+.split div{display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden}
+.split .a{background:var(--green);color:#fff}.split .b{background:var(--coral);color:#2a0d07}.split .c{background:var(--lime);color:var(--green)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--muted)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+.eco{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px}
+@media(max-width:820px){.eco{grid-template-columns:1fr}}
+.sl{display:grid;gap:16px}
+.sl label{grid-template-columns:1fr auto;align-items:center}
+.sl label output{font-weight:700;color:var(--ink);font-size:16px}
+.sl input[type=range]{grid-column:1/-1;padding:0;accent-color:var(--green);min-height:32px}
+.out{background:var(--green);color:#fff;border-radius:18px;padding:24px}
+.out h3{color:var(--lime);font-size:15px;font-family:Inter;font-weight:600}
+.out .big{font:700 clamp(36px,6vw,52px)/1.05 "Inter Tight";margin:6px 0 4px}
+.out p{margin:0;color:#cfe3dc}
+.rows{margin-top:20px;display:grid;gap:10px}
+.rows div{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.18);padding-top:10px;gap:10px}
+.rows b{font-family:"Inter Tight";font-size:18px}
+.out .split{margin-top:20px}
+.risks{margin-top:28px}
+.risks ul{padding-left:20px;margin:8px 0 0;max-width:80ch}
+.risks li{margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="8" width="7" height="16" fill="#e6f5c8"/><rect x="10" y="2" width="7" height="22" fill="#fff"/><rect x="18" y="11" width="6" height="13" fill="#ff6f59"/></svg>Blockbuy</div>
+      <div class="soc" id="soc"></div>
+    </div>
+    <h1 id="headline">Your new building, buying as one</h1>
+    <p>Residents say what they need. We pool the demand, run a tender with local dealers and contractors, and pass the bulk price on. We keep 20% of what you save, and nothing if there is no saving.</p>
+    <div class="figs" id="figs"></div>
+    <nav id="tabs">
+      <a href="#residents">Residents</a>
+      <a href="#operator">Operator</a>
+      <a href="#economics">Economics</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-residents">
+    <div class="bar">
+      <div class="who"><label for="flat" style="color:var(--ink);font-size:15px">Signed in as flat</label><select id="flat"></select></div>
+      <div class="tot" id="cart"></div>
+    </div>
+    <h2>Open buying pools</h2>
+    <p class="sub">Every extra unit pushes the whole building towards the next price tier. Join with the number of units you need; you can change it until the tender opens.</p>
+    <div class="grid" id="pools"></div>
+    <p class="note">Best online = lowest price for the same spec on the day the pool opened, locked as the benchmark. You pay = group price + 20% of the saving. You keep the other 80%.</p>
+    <div class="req">
+      <h2>Need something that isn't here?</h2>
+      <p class="sub">Start a pool. Neighbours see it straight away, and it goes to tender once enough flats join.</p>
+      <form id="reqf">
+        <label>Item or service<input id="r-name" required placeholder="e.g. Microwave oven"></label>
+        <label>Spec or notes<input id="r-spec" placeholder="e.g. 28 L convection"></label>
+        <label>Best price online (₹)<input id="r-bench" type="number" min="100" required placeholder="12000"></label>
+        <label>Units<input id="r-qty" type="number" min="1" value="1" required></label>
+        <button class="pri" type="submit">Start pool</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="v-operator" hidden>
+    <div class="rev" id="rev"></div>
+    <h2>Tender pipeline</h2>
+    <p class="sub">Pick a pool to move it along: close demand and open the tender, compare bids, award, then confirm delivery to bill the fee.</p>
+    <div class="board" id="board"></div>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <section id="v-economics" hidden>
+    <h2>Does it pay?</h2>
+    <p class="sub">Move the sliders to see the fee from one society and from a year of them. Defaults are a 320-flat building where 40% of flats spend ₹1.5 lakh at move-in.</p>
+    <div class="eco">
+      <div class="sl" id="sl"></div>
+      <div class="out" id="out"></div>
+    </div>
+    <div class="risks">
+      <h2>What has to be true</h2>
+      <ul>
+        <li><b>The benchmark is trusted.</b> The fee is only as fair as the "best online price". Lock it publicly when the pool opens (screenshot plus link) so no one argues afterwards.</li>
+        <li><b>Dealers bid below online prices.</b> Brands often hold online and offline prices close. Large-format dealers and brand regional offices give the deepest cuts at 50+ units; test this with two or three real quotes before building more.</li>
+        <li><b>Money doesn't sit with you early on.</b> Residents can pay the dealer directly and you invoice the 20% fee on delivery, which avoids holding customer funds.</li>
+        <li><b>The builder or association lets you in.</b> The move-in window is a few months. Partnering with the builder's handover team or the residents' association is the distribution.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const CUT = 0.2;
+const SOC = {name:'Green Meadows Phase 2', flats:320, joined:214};
+const VENDORS = ['Kaveri Home Appliances','Metro Electronics Hub','Sri Lakshmi Distributors','Urban Fitout Co.','Nandi Interiors','Brightline Services'];
+const STAGES = ['Collecting demand','Tender open','Awarded','Delivered'];
+const T1 = [[10,.06],[50,.12],[150,.18]];
+const T2 = [[5,.05],[20,.11],[60,.17]];
+
+const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const lakh = n => n >= 1e7 ? '₹' + (n/1e7).toFixed(2) + ' Cr' : n >= 1e5 ? '₹' + (n/1e5).toFixed(1) + ' L' : inr(n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+
+let nid = 20;
+const pools = [
+  {id:1,name:'Refrigerator',spec:'Double door, frost-free, ~340 L, 3-star',bench:38990,seed:86,stage:0,tiers:T1},
+  {id:2,name:'Washing machine',spec:'Front load, 8 kg, inverter motor',bench:34490,seed:61,stage:0,tiers:T1},
+  {id:3,name:'Split AC',spec:'1.5 ton, 5-star inverter, with standard install',bench:46990,seed:142,stage:1,tiers:T1},
+  {id:4,name:'Water purifier',spec:'RO + UV, 7 L, wall mount, installed',bench:16499,seed:118,stage:2,tiers:T1},
+  {id:5,name:'Kitchen chimney',spec:'90 cm, auto-clean, filterless',bench:14990,seed:74,stage:0,tiers:T1},
+  {id:6,name:'Wardrobes (carpentry)',spec:'2BHK package: 3 sliding wardrobes, BWP ply, laminate',bench:185000,seed:39,stage:0,tiers:T2},
+  {id:7,name:'Curtains and blinds',spec:'2BHK package, blackout in bedrooms, fitted',bench:42000,seed:17,stage:0,tiers:T2},
+  {id:8,name:'Move-in deep clean',spec:'Full flat, post-construction cleaning',bench:6500,seed:163,stage:3,tiers:T1},
+];
+const mine = {1:1, 4:1, 6:1};
+const myFlats = ['B-1204','A-0302','C-0807','D-1501'];
+let flat = myFlats[0];
+let sel = 3;
+
+const qty = p => p.seed + (mine[p.id] || 0);
+const disc = p => p.tiers.reduce((d,t) => qty(p) >= t[0] ? t[1] : d, 0);
+const price = p => p.award != null ? p.bids[p.award].price : p.bench * (1 - disc(p));
+const save = p => Math.max(0, p.bench - price(p));
+const pay = p => price(p) + CUT * save(p);
+const next = p => p.tiers.find(t => qty(p) < t[0]);
+
+function makeBids(p){
+  const d = disc(p) || .04;
+  const offs = [[.035,10,'+1 yr extended'],[.01,7,'Standard'],[-.02,14,'+2 yr extended']];
+  p.bids = offs.map((o,i) => ({
+    vendor: VENDORS[(p.id + i) % VENDORS.length],
+    price: Math.round(p.bench * (1 - d - o[0]) / 10) * 10,
+    days: o[1], warranty: o[2]
+  }));
+}
+pools.forEach(p => { if (p.stage >= 1) makeBids(p); if (p.stage >= 2) p.award = p.bids.reduce((b,x,i,a) => x.price < a[b].price ? i : b, 0); });
+
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2200); }
+
+function header(){
+  $('soc').textContent = `${SOC.name} · ${SOC.flats} flats · ${SOC.joined} signed up`;
+  const units = pools.reduce((s,p) => s + qty(p), 0);
+  const value = pools.reduce((s,p) => s + qty(p) * p.bench, 0);
+  const saved = pools.reduce((s,p) => s + qty(p) * save(p), 0);
+  $('headline').textContent = `${SOC.joined} of ${SOC.flats} flats are buying together`;
+  $('figs').innerHTML = [
+    [pools.filter(p => p.stage < 2).length, 'pools open to join'],
+    [units.toLocaleString('en-IN'), 'units pooled'],
+    [lakh(value), 'demand at online prices'],
+    [lakh(saved * (1 - CUT)), 'residents save, after fee'],
+  ].map(f => `<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+}
+
+function residents(){
+  $('flat').innerHTML = myFlats.map(f => `<option${f === flat ? ' selected' : ''}>${f}</option>`).join('');
+  const my = pools.filter(p => mine[p.id]);
+  const tp = my.reduce((s,p) => s + mine[p.id] * pay(p), 0);
+  const ts = my.reduce((s,p) => s + mine[p.id] * save(p) * (1 - CUT), 0);
+  $('cart').innerHTML = `<div><b>${my.length}</b><span>pools joined</span></div><div><b>${inr(tp)}</b><span>you pay, est.</span></div><div class="save"><b>${inr(ts)}</b><span>you save, est.</span></div>`;
+  $('pools').innerHTML = pools.map(p => {
+    const q = qty(p), max = p.tiers[p.tiers.length-1][0] * 1.12, n = next(p), m = mine[p.id] || 0, open = p.stage < 2;
+    const ticks = p.tiers.map(t => `<em class="${q >= t[0] ? 'hit' : ''}" style="left:${t[0]/max*100}%"><span>${t[0]}: −${Math.round(t[1]*100)}%</span></em>`).join('');
+    const nudge = p.stage >= 2 ? `Awarded to ${esc(p.bids[p.award].vendor)} at ${inr(price(p))}` + (p.stage === 3 ? ', delivered' : ', delivery in ' + p.bids[p.award].days + ' days')
+      : n ? `<b>${n[0] - q} more</b> units unlock −${Math.round(n[1]*100)}% for everyone` : 'Top tier reached. Final price comes from the tender.';
+    const act = open
+      ? `<div class="step"><button data-a="dec" data-id="${p.id}" aria-label="One fewer ${esc(p.name)}"${m ? '' : ' disabled'}>−</button><output>${m}</output><button data-a="inc" data-id="${p.id}" aria-label="One more ${esc(p.name)}">+</button></div><small>${m ? 'You\'re in' : 'Join this pool'}${p.stage === 1 ? ' · tender running' : ''}</small>`
+      : `<small>${m ? `You're in for ${m}` : 'Closed to new orders'}</small>`;
+    return `<article class="pool${m ? ' in' : ''}">
+      <div class="top"><div><h3>${esc(p.name)}</h3><p class="spec">${esc(p.spec)}</p></div><span class="tag s${p.stage}">${STAGES[p.stage]}</span></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:14px"><span><b>${q}</b> units from neighbours</span><span>${p.award != null ? 'Final' : 'Est.'} −${Math.round(save(p)/p.bench*100)}%</span></div>
+      <div class="meter"><i style="width:${Math.min(100, q/max*100)}%"></i>${ticks}</div></div>
+      <p class="nudge">${nudge}</p>
+      <dl class="nums"><div><dt>Best online</dt><dd class="strike">${inr(p.bench)}</dd></div><div><dt>You pay</dt><dd>${inr(pay(p))}</dd></div><div><dt>You save</dt><dd style="color:var(--acc)">${inr(save(p)*(1-CUT))}</dd></div></dl>
+      <div class="act">${act}</div>
+    </article>`;
+  }).join('');
+}
+
+function operator(){
+  const fee = st => pools.filter(p => p.stage === st).reduce((s,p) => s + qty(p) * save(p) * CUT, 0);
+  const locked = pools.filter(p => p.stage >= 2).reduce((s,p) => s + qty(p) * save(p), 0);
+  $('rev').innerHTML = [
+    [lakh(fee(3)), 'fee earned (delivered)', 'k'],
+    [lakh(fee(2)), 'fee awarded, awaiting delivery', ''],
+    [lakh(fee(0) + fee(1)), 'fee projected on open pools', ''],
+    [lakh(locked), 'savings locked for residents', ''],
+  ].map(r => `<div class="${r[2]}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+  $('board').innerHTML = STAGES.map((s,i) => {
+    const ps = pools.filter(p => p.stage === i);
+    return `<div class="col"><h3>${s}<span>${ps.length}</span></h3>${ps.map(p => `<button class="chip" data-a="sel" data-id="${p.id}" aria-pressed="${p.id === sel}"><b>${esc(p.name)}</b><small>${qty(p)} units · ${lakh(qty(p)*p.bench)}</small></button>`).join('')}</div>`;
+  }).join('');
+  const p = pools.find(x => x.id === sel) || pools[0];
+  const q = qty(p);
+  let body = '';
+  if (p.stage === 0) {
+    body = `<p class="sub">Demand is still coming in. At ${q} units the building qualifies for −${Math.round(disc(p)*100)}%${next(p) ? `; ${next(p)[0]-q} more units reach −${Math.round(next(p)[1]*100)}%` : ''}. Opening the tender freezes the quantity and invites dealers to bid.</p>
+      <button class="pri" data-a="tender" data-id="${p.id}">Close demand and open tender</button>`;
+  } else {
+    const best = p.bids.reduce((b,x,i,a) => x.price < a[b].price ? i : b, 0);
+    body = `<div class="scroll"><table class="stack"><thead><tr><th>Bidder</th><th class="n">Price per unit</th><th class="n">Saving per unit</th><th class="n">Your fee (total)</th><th>Delivery</th><th>Warranty</th><th></th></tr></thead><tbody>${
+      p.bids.map((b,i) => `<tr class="${i === best ? 'best' : ''}"><td>${esc(b.vendor)}</td><td class="n">${inr(b.price)}</td><td class="n">${inr(p.bench - b.price)}</td><td class="n">${inr((p.bench - b.price) * q * CUT)}</td><td>${b.days} days</td><td>${esc(b.warranty)}</td><td>${
+        p.stage === 1 ? `<button data-a="award" data-id="${p.id}" data-i="${i}"${i === best ? ' class="pri"' : ''}>Award</button>` : (p.award === i ? '<b>Awarded</b>' : '')}</td></tr>`).join('')
+    }</tbody></table></div><p class="note">Sample bids, generated for this demo.</p>`;
+    if (p.stage >= 2) {
+      const s = save(p) * q, total = p.bench * q, pr = price(p) * q;
+      body += `<h3 style="margin-top:22px;font-size:18px">Where the money goes, at online prices of ${lakh(total)}</h3>
+        <div class="split"><div class="a" style="width:${pr/total*100}%">Dealer ${lakh(pr)}</div><div class="b" style="width:${s*CUT/total*100}%"></div><div class="c" style="width:${s*(1-CUT)/total*100}%">${lakh(s*(1-CUT))}</div></div>
+        <div class="key"><span><i style="background:var(--green)"></i>Dealer ${lakh(pr)}</span><span><i style="background:var(--coral)"></i>Your fee ${lakh(s*CUT)}</span><span><i style="background:var(--lime)"></i>Residents keep ${lakh(s*(1-CUT))}</span></div>
+        ${p.stage === 2 ? `<p style="margin-top:16px"><button class="pri" data-a="deliver" data-id="${p.id}">Confirm delivery and bill fee</button></p>` : ''}`;
+    }
+  }
+  $('detail').innerHTML = `<div class="hd"><div><h2 style="margin:0">${esc(p.name)}</h2><p class="spec">${esc(p.spec)}</p></div><span class="tag s${p.stage}">${STAGES[p.stage]}</span></div>
+    <div class="facts"><div><span>Units</span><b>${q}</b></div><div><span>Benchmark per unit</span><b>${inr(p.bench)}</b></div><div><span>Demand value</span><b>${lakh(q*p.bench)}</b></div><div><span>${p.award != null ? 'Your fee' : 'Projected fee'}</span><b style="color:var(--coral)">${lakh(save(p)*q*CUT)}</b></div></div>${body}`;
+}
+
+const SL = [
+  ['flats','Flats in the society',320,50,2000,10,v => v],
+  ['part','Flats that join',40,5,90,1,v => v + '%'],
+  ['spend','Spend per joining flat',150000,20000,500000,5000,v => lakh(v)],
+  ['disc','Bulk saving vs online',12,3,30,1,v => v + '%'],
+  ['cut','Your share of the saving',20,5,40,1,v => v + '%'],
+  ['socs','Societies per year',10,1,100,1,v => v],
+];
+const E = Object.fromEntries(SL.map(s => [s[0], s[2]]));
+$('sl').innerHTML = SL.map(s => `<label for="e-${s[0]}">${s[1]}<output id="o-${s[0]}"></output><input type="range" id="e-${s[0]}" data-k="${s[0]}" min="${s[3]}" max="${s[4]}" step="${s[5]}" value="${s[2]}"></label>`).join('');
+function economics(){
+  SL.forEach(s => $('o-' + s[0]).textContent = s[6](E[s[0]]));
+  const flats = Math.round(E.flats * E.part / 100), gmv = flats * E.spend, sv = gmv * E.disc / 100, fee = sv * E.cut / 100;
+  const per = flats ? sv * (1 - E.cut/100) / flats : 0;
+  $('out').innerHTML = `<h3>Your fee from one society</h3><div class="big">${lakh(fee)}</div><p>${lakh(fee * E.socs)} a year across ${E.socs} societ${E.socs === 1 ? 'y' : 'ies'}</p>
+    <div class="split"><div class="a" style="width:${100 - E.disc}%">Dealers ${lakh(gmv - sv)}</div><div class="b" style="width:${E.disc*E.cut/100}%"></div><div class="c" style="width:${E.disc*(1-E.cut/100)}%"></div></div>
+    <div class="key" style="color:#cfe3dc"><span><i style="background:var(--coral)"></i>Your fee</span><span><i style="background:var(--lime)"></i>Residents keep</span></div>
+    <div class="rows">
+      <div><span>Flats buying</span><b>${flats}</b></div>
+      <div><span>Purchases at online prices</span><b>${lakh(gmv)}</b></div>
+      <div><span>Total saving</span><b>${lakh(sv)}</b></div>
+      <div><span>Each flat keeps, on average</span><b>${inr(per)}</b></div>
+    </div>`;
+}
+
+function render(){ header(); residents(); operator(); economics(); }
+
+function route(){
+  const v = ['residents','operator','economics'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'residents';
+  document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== 'v-' + v);
+  document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v));
+}
+addEventListener('hashchange', route);
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const p = pools.find(x => x.id === +b.dataset.id); const a = b.dataset.a;
+  if (a === 'inc') { mine[p.id] = (mine[p.id] || 0) + 1; const n = p.tiers.find(t => qty(p) === t[0]); if (n) toast(`You unlocked −${Math.round(n[1]*100)}% on ${p.name} for the whole building`); }
+  if (a === 'dec') { mine[p.id] = Math.max(0, (mine[p.id] || 0) - 1); if (!mine[p.id]) delete mine[p.id]; }
+  if (a === 'sel') sel = p.id;
+  if (a === 'tender') { makeBids(p); p.stage = 1; toast(`Tender opened: ${p.bids.length} bids in`); }
+  if (a === 'award') { p.award = +b.dataset.i; p.stage = 2; toast(`Awarded to ${p.bids[p.award].vendor}`); }
+  if (a === 'deliver') { p.stage = 3; toast(`Delivered. Fee of ${lakh(save(p)*qty(p)*CUT)} billed`); }
+  render();
+});
+$('flat').addEventListener('change', e => { flat = e.target.value; toast(`Viewing as flat ${flat}`); });
+$('sl').addEventListener('input', e => { const k = e.target.dataset.k; if (k) { E[k] = +e.target.value; economics(); } });
+$('reqf').addEventListener('submit', e => {
+  e.preventDefault();
+  const p = {id: ++nid, name: $('r-name').value.trim(), spec: $('r-spec').value.trim() || 'Spec to be agreed', bench: +$('r-bench').value, seed: 0, stage: 0, tiers: T2};
+  if (!p.name || !(p.bench > 0)) return;
+  pools.push(p); mine[p.id] = Math.max(1, +$('r-qty').value || 1);
+  e.target.reset(); $('r-qty').value = 1; render(); toast(`Pool started: ${p.name}`);
+});
+
+render(); route();
+}
+</script>
+</body>
+</html>
